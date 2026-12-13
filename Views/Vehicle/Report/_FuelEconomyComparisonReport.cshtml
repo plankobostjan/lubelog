@@ -1,0 +1,90 @@
+﻿@using CarCareTracker.Helper
+@inject IConfigHelper config
+@inject ITranslationHelper translator
+@model FuelEconomyComparisonByMonth
+@{
+    var userConfig = config.GetUserConfig(User);
+    var userLanguage = userConfig.UserLanguage;
+}
+@if (Model.CalculatedData.Any(x => x.Cost > 0) || Model.ReportedData.Any(x => x.Cost > 0))
+{
+    <canvas id="bar-chart-fueleconomycompare"></canvas>
+    <script>
+        renderChart();
+        function renderChart() {
+            var chartLabels = [];
+            var calculatedData = [];
+            var reportedData = [];
+            var useDarkMode = getGlobalConfig().useDarkMode;
+        @foreach (CostForVehicleByMonth month in Model.CalculatedData)
+        {
+            @:chartLabels.push(decodeHTMLEntities("@month.MonthName"));
+            @:calculatedData.push(globalParseFloat('@month.Cost'));
+        }
+        @foreach (CostForVehicleByMonth month in Model.ReportedData)
+        {
+            @:reportedData.push(globalParseFloat('@month.Cost'));
+        }
+                new Chart($("#bar-chart-fueleconomycompare"), {
+                    type: 'line',
+                    data: {
+                        labels: chartLabels,
+                        datasets: [
+                            {
+                                label: decodeHTMLEntities('@translator.Translate(userLanguage, "Calculated")'),
+                                data: calculatedData,
+                                borderColor: "#488f31",
+                                backgroundColor: "#488f31",
+                                fill: false,
+                                spanGaps: true
+                            },
+                            {
+                                label: decodeHTMLEntities('@translator.Translate(userLanguage, "Reported by Car")'),
+                                data: reportedData,
+                                borderColor: "#de425b",
+                                backgroundColor: "#de425b",
+                                fill: false,
+                                spanGaps: true
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                color: useDarkMode ? "#fff" : "#000",
+                                text: decodeHTMLEntities('@translator.Translate(userLanguage, "Reported vs. Calculated Fuel Economy by Month")') + ' (@Model.Unit)'
+                            },
+                            legend: {
+                                display: true,
+                                labels: {
+                                    color: useDarkMode ? "#fff" : "#000"
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                ticks: {
+                                    color: useDarkMode ? "#fff" : "#000"
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    color: useDarkMode ? "#fff" : "#000"
+                                }
+                            }
+                        }
+                    }
+                });
+        }
+    </script>
+}
+else
+{
+    <div class="text-center">
+        <h4>@translator.Translate(userLanguage,"No data found, insert/select some data to see visualizations here.")</h4>
+    </div>
+}

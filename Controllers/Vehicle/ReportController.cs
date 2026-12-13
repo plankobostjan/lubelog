@@ -206,6 +206,38 @@ namespace CarCareTracker.Controllers
                 SortedCostData = (userConfig.UseMPG || invertedFuelMileageUnit) ? monthlyMileageData.OrderByDescending(x => x.Cost).ToList() : monthlyMileageData.OrderBy(x => x.Cost).ToList()
             };
             viewModel.FuelMileageForVehicleByMonth = mpgViewModel;
+
+            //get Reported vs Calculated fuel economy comparison by month. Use a fresh, unfiltered copy since a record with no valid MilesPerGallon (e.g. the first fill-up) can still have a valid ReportedFuelEconomy.
+            var comparisonSourceData = _gasHelper.GetGasRecordViewModels(gasRecords, userConfig.UseMPG, userConfig.UseUKMPG, vehicleData.IsElectric);
+            var reportedData = comparisonSourceData.Where(x => x.ReportedFuelEconomy > 0).ToList();
+            var monthlyReportedData = StaticHelper.GetBaseLineCostsNoMonthName();
+            monthlyReportedData.AddRange(reportedData.GroupBy(x => x.MonthId).Select(x => new CostForVehicleByMonth
+            {
+                MonthId = x.Key,
+                Cost = x.Average(y => y.ReportedFuelEconomy)
+            }));
+            monthlyReportedData = monthlyReportedData.GroupBy(x => x.MonthId).OrderBy(x => x.Key).Select(x => new CostForVehicleByMonth
+            {
+                MonthId = x.Key,
+                MonthName = CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(x.Key),
+                Cost = x.Sum(y => y.Cost)
+            }).ToList();
+            if (invertedFuelMileageUnit)
+            {
+                foreach (CostForVehicleByMonth monthReported in monthlyReportedData)
+                {
+                    if (monthReported.Cost != default)
+                    {
+                        monthReported.Cost = 100 / monthReported.Cost;
+                    }
+                }
+            }
+            viewModel.FuelEconomyComparisonByMonth = new FuelEconomyComparisonByMonth
+            {
+                CalculatedData = monthlyMileageData,
+                ReportedData = monthlyReportedData,
+                Unit = mpgViewModel.Unit
+            };
             //report header
 
             var maxMileage = _vehicleLogic.GetMaxMileage(vehicleRecords);

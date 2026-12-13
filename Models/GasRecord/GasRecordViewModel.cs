@@ -19,6 +19,8 @@
         public decimal AverageSpeed { get; set; }
         public decimal TimeSpentDriving { get { return AverageSpeed > 0 ? DeltaMileage / AverageSpeed : 0; } }
         public decimal MilesPerGallon { get; set; }
+        public decimal ReportedFuelEconomy { get; set; }
+        public decimal FuelEconomyDelta { get { return (ReportedFuelEconomy > 0 && MilesPerGallon > 0) ? ReportedFuelEconomy - MilesPerGallon : 0; } }
         public decimal CostPerGallon { get; set; }
         public bool IsFillToFull { get; set; }
         public bool MissedFuelUp { get; set; }

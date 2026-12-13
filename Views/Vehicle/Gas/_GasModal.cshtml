@@ -88,6 +88,8 @@
                     </div>
                     <label for="gasRecordAverageSpeed">@translator.Translate(userLanguage,"Average Speed(optional)")</label>
                     <input type="text" inputmode="decimal" onkeydown="interceptDecimalKeys(event)" onkeyup="fixDecimalInput(this, 2)" id="gasRecordAverageSpeed" class="form-control" placeholder="@translator.Translate(userLanguage,"Average speed since last fill-up")" value="@(Model.GasRecord.AverageSpeed > 0 ? Model.GasRecord.AverageSpeed.ToString() : "")">
+                    <label for="gasRecordReportedFuelEconomy">@translator.Translate(userLanguage,"Reported Fuel Economy(optional)")</label>
+                    <input type="text" inputmode="decimal" onkeydown="interceptDecimalKeys(event)" onkeyup="fixDecimalInput(this, 2)" id="gasRecordReportedFuelEconomy" class="form-control" placeholder="@translator.Translate(userLanguage,"Fuel economy as shown by your car's trip computer")" value="@(Model.GasRecord.ReportedFuelEconomy > 0 ? Model.GasRecord.ReportedFuelEconomy.ToString() : "")">
                     <label for="GasRecordCost">@translator.Translate(userLanguage,"Cost")</label>
                     @if (isNew)
                     {

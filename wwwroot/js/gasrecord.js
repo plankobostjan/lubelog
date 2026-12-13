@@ -90,6 +90,7 @@ function getAndValidateGasRecordValues() {
     let gasIsFillToFull = $("#gasIsFillToFull").is(":checked");
     let gasIsMissed = $("#gasIsMissed").is(":checked");
     let gasAverageSpeed = $("#gasRecordAverageSpeed").val();
+    let gasReportedFuelEconomy = $("#gasRecordReportedFuelEconomy").val();
     let gasNotes = $("#gasRecordNotes").val();
     let gasTags = $("#gasRecordTag").val();
     let gasStartingSoc = $("#gasSoc").find('[data-handle="min"]').val();
@@ -156,6 +157,7 @@ function getAndValidateGasRecordValues() {
         isFillToFull: gasIsFillToFull,
         missedFuelUp: gasIsMissed,
         averageSpeed: gasAverageSpeed.trim() == '' ? 0 : gasAverageSpeed,
+        reportedFuelEconomy: gasReportedFuelEconomy.trim() == '' ? 0 : gasReportedFuelEconomy,
         startingSoc: gasStartingSoc,
         endingSoc: gasEndingSoc,
         notes: gasNotes,

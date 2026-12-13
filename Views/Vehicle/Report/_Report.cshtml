@@ -149,6 +149,14 @@
                     @await Html.PartialAsync("Report/_MPGByMonthReport", Model.FuelMileageForVehicleByMonth)
             </div>
         </div>
+        @if (Model.FuelEconomyComparisonByMonth.ReportedData.Any(x => x.Cost > 0))
+        {
+            <div class="col-md-6 col-12 chartContainer border rounded">
+                <div class="d-flex justify-content-center align-items-center" style="height:100%;" id="monthFuelEconomyComparisonReportContent">
+                        @await Html.PartialAsync("Report/_FuelEconomyComparisonReport", Model.FuelEconomyComparisonByMonth)
+                </div>
+            </div>
+        }
             <div class="col-md-2 flex-grow-1 col-12 chartContainer border rounded" id="collaboratorContent">
                 @await Html.PartialAsync("Report/_Collaborators", Model.Collaborators)
             </div>
